@@ -15,6 +15,7 @@ from datetime import date
 import requests
 
 from .. import config, costa
+from . import bd
 from .zonas import poligono
 
 API = "https://gateway.api.globalfishingwatch.org/v3"
@@ -26,6 +27,14 @@ EVENTOS = {
     "gfw_encuentros": "public-global-encounters-events:latest",
     "gfw_merodeo": "public-global-loitering-events:latest",
     "gfw_apagados_ais": "public-global-gaps-events:latest",
+}
+# Nombre del tipo de punto guardado para cada variable de EVENTOS (singular, para distinguirlo
+# del nombre de la variable agregada, que ya está en plural).
+TIPO_PUNTO_EVENTO = {
+    "gfw_escalas_puerto": "gfw_escala_puerto",
+    "gfw_encuentros": "gfw_encuentro",
+    "gfw_merodeo": "gfw_merodeo",
+    "gfw_apagados_ais": "gfw_apagado_ais",
 }
 DS_EVENTOS_PESCA = os.environ.get("FAROL_GFW_EVENTOS_PESCA", "public-global-fishing-events:latest")
 INICIO_RADAR = 2017
@@ -179,15 +188,20 @@ def recopilar_pesca(con, zona, anio):
 def _agregar_pesca(con, zona, anio, registros):
     linea, cache = costa.cargar(), {}
     por_barco = defaultdict(lambda: [0.0, 0.0])            # (mes, vessel) -> [horas, horas dentro de 4 mn]
+    puntos = []                                            # un punto por barco y celda (antes de agregar por mes)
     for f in registros:
         vid, h = f["vid"], f["horas"]
         dentro = _en_4mn(f["lon"], f["lat"], linea, cache)
         por_barco[(f["mes"], vid)][0] += h
         por_barco[(f["mes"], vid)][1] += h if dentro else 0.0
+        puntos.append({"mes": f["mes"], "lon": f["lon"], "lat": f["lat"], "vessel_id": vid,
+                       "valor": round(h, 2), "unidad": "h", "extra": {"dentro_4mn": dentro}})
         con.execute("INSERT OR IGNORE INTO embarcaciones (vessel_id) VALUES (?)", (vid,))
         con.execute("UPDATE embarcaciones SET nombre = COALESCE(?, nombre), bandera = COALESCE(?, bandera), "
                     "arte = COALESCE(?, arte), mmsi = COALESCE(?, mmsi), actualizado = ? WHERE vessel_id = ?",
                     (f["nombre"], f["bandera"], f["arte"], f["mmsi"], anio, vid))
+    if puntos:
+        bd.guardar_puntos(con, zona["id"], "gfw_pesca", puntos, "Global Fishing Watch · pesca por AIS")
     largo = esloras(con, list({v for _, v in por_barco}))
     con.executemany("INSERT OR REPLACE INTO actividad_barcos VALUES (?,?,?,?,?)",
                     [(zona["id"], m, v, round(h, 2), round(h4, 2)) for (m, v), (h, h4) in por_barco.items()])
@@ -226,13 +240,20 @@ def recopilar_radar(con, zona, anio):
         return []
     linea, cache = costa.cargar(), {}
     agg = defaultdict(lambda: defaultdict(float))
+    puntos = []                                            # un punto por celda detectada (antes de agregar por mes)
     for con_ais in (True, False):
         etiqueta = "con_ais" if con_ais else "sin_ais"
         for f in _filas_4wings(DS_RADAR, zona, anio, filtro=f"matched='{'true' if con_ais else 'false'}'"):
             n = float(f.get("detections") or f.get("value") or 1)
+            lon, lat = float(f["lon"]), float(f["lat"])
+            dentro = _en_4mn(lon, lat, linea, cache)
             agg[_mes(f)][etiqueta] += n
-            if _en_4mn(float(f["lon"]), float(f["lat"]), linea, cache):
+            if dentro:
                 agg[_mes(f)][f"{etiqueta}_4mn"] += n
+            puntos.append({"mes": _mes(f), "lon": lon, "lat": lat, "valor": n, "unidad": "detecciones",
+                           "extra": {"con_ais": con_ais, "dentro_4mn": dentro}})
+    if puntos:
+        bd.guardar_puntos(con, zona["id"], "gfw_radar", puntos, "Global Fishing Watch · radar")
     salida = []
     for m in _meses(anio):
         a = agg.get(m, {})
@@ -261,8 +282,17 @@ def recopilar_eventos(con, zona, anio):
     for variable, dataset in EVENTOS.items():
         try:
             cuenta = defaultdict(int)
+            puntos = []
             for ev in _eventos(dataset, zona, anio):
-                cuenta[str(ev.get("start", ""))[:7]] += 1
+                fecha = str(ev.get("start", ""))
+                cuenta[fecha[:7]] += 1
+                v, pos = ev.get("vessel") or {}, ev.get("position") or {}
+                lon = float(pos["lon"]) if pos.get("lon") is not None else None
+                lat = float(pos["lat"]) if pos.get("lat") is not None else None
+                puntos.append({"mes": fecha[:7], "fecha": fecha, "lon": lon, "lat": lat,
+                               "vessel_id": v.get("id"), "extra": {"fin": ev.get("end")}})
+            if puntos:
+                bd.guardar_puntos(con, zona["id"], TIPO_PUNTO_EVENTO[variable], puntos, "Global Fishing Watch · eventos")
             salida += [(m, variable, cuenta.get(m, 0), "eventos") for m in _meses(anio)]
         except Exception as e:
             errores.append(f"{variable}: {e}")

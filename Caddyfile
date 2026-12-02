@@ -1,0 +1,3 @@
+farol.skai.etsisi.upm.es {
+	reverse_proxy 127.0.0.1:8025
+}

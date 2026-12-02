@@ -10,6 +10,7 @@ from fastapi.staticfiles import StaticFiles
 
 from farol import __version__, auth, config, costa, enrutador, galeria, llm, servicio
 from farol.historico import exportar as h_exportar
+from farol.historico import puntos as h_puntos
 from farol.historico.recopilar import FUENTES, recopilar
 from farol.historico.zonas import cargar as cargar_zonas
 
@@ -135,6 +136,11 @@ def pagina_galeria():
     return FileResponse(BASE / "static" / "galeria.html")
 
 
+@app.get("/datos", include_in_schema=False)
+def pagina_datos():
+    return FileResponse(BASE / "static" / "datos.html")
+
+
 @app.get("/api/estado")
 def estado():
     c = costa.cargar()
@@ -253,3 +259,25 @@ def h_recopilar(desde: int = Form(2016), hasta: int | None = Form(None), forzar:
 @app.get("/api/historico/progreso")
 def h_progreso():
     return {"en_marcha": _recopilacion["en_marcha"], "mensajes": list(_recopilacion["mensajes"])[-15:]}
+
+
+# ---------------------------------------------------------------------------
+# Puntos del histórico: los datos individuales detrás de los agregados mensuales
+# ---------------------------------------------------------------------------
+@app.get("/api/historico/puntos/tipos")
+def h_puntos_tipos():
+    return {"tipos": h_puntos.TIPOS}
+
+
+@app.get("/api/historico/puntos")
+def h_puntos_listar(zona: str = "", tipo: str = "", desde: str = "", hasta: str = "", vessel_id: str = "",
+                     pagina: int = 1, tam_pagina: int = 200):
+    return h_puntos.consultar(zona=zona or None, tipo=tipo or None, desde=desde or None, hasta=hasta or None,
+                               vessel_id=vessel_id or None, pagina=pagina, tam_pagina=tam_pagina)
+
+
+@app.get("/api/historico/puntos/exportar")
+def h_puntos_exportar(zona: str = "", tipo: str = "", desde: str = "", hasta: str = "", vessel_id: str = ""):
+    return Response(h_puntos.csv(zona=zona or None, tipo=tipo or None, desde=desde or None, hasta=hasta or None,
+                                  vessel_id=vessel_id or None),
+                    media_type="text/csv", headers={"Content-Disposition": "attachment; filename=farol_historico_puntos.csv"})

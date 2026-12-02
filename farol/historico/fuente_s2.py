@@ -5,6 +5,8 @@ from datetime import date
 
 import requests
 
+from . import bd
+
 ODATA = "https://catalogue.dataspace.copernicus.eu/odata/v1/Products"
 NUBES_UTIL = 20
 
@@ -35,6 +37,11 @@ def recopilar(con, zona, anio):
     meses = defaultdict(list)
     for dia, nubes in por_dia.items():
         meses[dia[:7]].append(nubes)
+    if por_dia:
+        bd.guardar_puntos(con, zona["id"], "s2_imagen",
+                           [{"mes": dia[:7], "fecha": dia, "valor": nubes, "unidad": "%"}
+                            for dia, nubes in por_dia.items()],
+                           "Copernicus · imágenes Sentinel-2")
     salida = []
     hoy = date.today()
     for m in range(1, 13):

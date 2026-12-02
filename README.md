@@ -107,7 +107,7 @@ copy .env.example .env      # y rellena los tokens que tengas (todos son opciona
 docker compose up --build
 ```
 
-Abre <http://localhost:8000>. La documentación de la API está en <http://localhost:8000/docs>.
+Abre <http://localhost:8025>. La documentación de la API está en <http://localhost:8025/docs>.
 
 ## Arrancar sin Docker
 
@@ -118,8 +118,29 @@ pip install -r requirements.txt
 python scripts/descargar_modelo.py     # solo si no está ya en modelos/
 $env:GFW_TOKEN = "..."                 # opcional
 $env:ANTHROPIC_API_KEY = "..."         # opcional
-uvicorn app:app --port 8000
+uvicorn app:app --port 8025
 ```
+
+## Desplegar en un servidor (con Caddy)
+
+En producción, `docker-compose.yml` publica FAROL solo en `127.0.0.1:8025` (no en todas las interfaces): no es alcanzable directamente desde fuera del servidor. Caddy es quien expone el servicio a Internet, como proxy inverso con HTTPS automático.
+
+```powershell
+copy .env.example .env      # rellena los tokens; este archivo ya no se versiona
+docker compose up --build -d
+```
+
+El repositorio incluye un `Caddyfile` de referencia:
+
+```
+farol.skai.etsisi.upm.es {
+	reverse_proxy 127.0.0.1:8025
+}
+```
+
+Para activarlo, copia ese bloque (o el archivo entero) a la configuración de Caddy del servidor — normalmente `/etc/caddy/Caddyfile`, o donde la instalación de Caddy del servidor esté configurada para cargar sus sitios — y recarga Caddy (`caddy reload` o `systemctl reload caddy`, según cómo esté instalado). Mientras FAROL solo escuche en `127.0.0.1`, la única forma de llegar a él desde fuera es a través de ese dominio.
+
+**Importante:** el `GFW_TOKEN` que había en el `.env` ya versionado en git quedó expuesto en el historial del repositorio. Antes de desplegar (o si ya se ha desplegado), rota ese token en <https://globalfishingwatch.org/our-apis/> y pon el nuevo en el `.env` local del servidor — quitar el archivo del control de versiones no invalida un token que ya fue público.
 
 ## Configuración
 

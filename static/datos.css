@@ -1,0 +1,6 @@
+.datos { flex: 1; max-width: 1200px; width: 100%; margin: 0 auto; padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem; }
+.filtros-datos { display: flex; gap: .8rem; flex-wrap: wrap; }
+.filtros-datos .campo { flex: 1 1 160px; min-width: 0; }
+.acciones-datos { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.tabla-puntos-envoltorio { overflow-x: auto; }
+.paginacion-datos { display: flex; justify-content: center; align-items: center; gap: 1rem; }

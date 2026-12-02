@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FAROL · Consultar datos</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M13 8h6l2 20H11z' fill='%2315324A'/><path d='M14 4h4v4h-4z' fill='%23F0A830'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/estilo.css">
+<link rel="stylesheet" href="/static/historico.css">
+<link rel="stylesheet" href="/static/datos.css">
+</head>
+<body>
+<header class="cabecera">
+  <a class="marca" href="/" aria-label="FAROL, inicio">
+    <svg class="faro" viewBox="0 0 40 48" aria-hidden="true">
+      <path class="haz" d="M20 9 L40 2 L40 16 Z"/><path class="torre" d="M15 14h10l3 32H12z"/>
+      <rect class="linterna" x="16" y="6" width="8" height="8" rx="1"/><path class="franja" d="M14.2 24h11.6l.5 5H13.7zM13.3 34h13.4l.5 5H12.8z"/>
+    </svg>
+    <span class="nombre">FAROL</span>
+  </a>
+  <nav class="navegacion" aria-label="Secciones">
+    <a href="/">Analizar imagen</a>
+    <a href="/historico">Histórico por zona</a>
+    <a href="/galeria">Galería</a>
+    <a href="/datos" aria-current="page">Consultar datos</a>
+    <a href="/usuarios" data-solo-admin hidden>Usuarios</a>
+  </nav>
+  <div class="panel-cuenta">
+    <span class="sesiones-badge" id="sesiones-activas" hidden>
+      <span class="punto"></span> <strong id="sesiones-activas-n">0</strong> colaboradores conectados
+    </span>
+    <span class="avatar" id="avatar-iniciales"></span>
+    <button type="button" class="boton-cuenta" data-abrir-contrasena>
+      <svg class="icono-cuenta" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2a6 6 0 0 0-5.65 8l-7.35 7.35a1 1 0 0 0-.29.71V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1h1a1 1 0 0 0 1-1v-1h1a1 1 0 0 0 .71-.29l1.58-1.58A6 6 0 1 0 14 2zm2 5.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg>
+      Contraseña
+    </button>
+    <button type="button" class="boton-cuenta" data-logout>
+      <svg class="icono-cuenta" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3a1 1 0 0 0 0 2h7v14h-7a1 1 0 1 0 0 2h8a1 1 0 0 0 1-1V4a1 1 0 0 0-1-1h-8zM4 11l3.3-3.3a1 1 0 1 1 1.4 1.4L7.4 10.4H15a1 1 0 1 1 0 2H7.4l1.3 1.3a1 1 0 1 1-1.4 1.4L4 11.7a1 1 0 0 1 0-1.4z"/></svg>
+      Salir
+    </button>
+  </div>
+</header>
+
+<dialog id="dialogo-contrasena">
+  <form id="form-contrasena">
+    <h2>Cambiar contraseña</h2>
+    <div class="campo">
+      <label for="actual">Contraseña actual</label>
+      <input type="password" id="actual" name="actual" autocomplete="current-password" required>
+    </div>
+    <div class="campo">
+      <label for="nueva">Contraseña nueva</label>
+      <input type="password" id="nueva" name="nueva" autocomplete="new-password" required>
+    </div>
+    <div class="campo">
+      <label for="confirmar">Confirmar contraseña nueva</label>
+      <input type="password" id="confirmar" autocomplete="new-password" required>
+    </div>
+    <p class="error" id="error-contrasena" role="alert" hidden></p>
+    <div class="acciones-dialogo">
+      <button type="button" class="enlace" data-cerrar-contrasena>Cancelar</button>
+      <button class="boton" type="submit">Guardar</button>
+    </div>
+  </form>
+</dialog>
+
+<main class="datos">
+  <h1>Consultar datos</h1>
+  <p class="ayuda">Los puntos individuales que el histórico usa para calcular sus medias y recuentos mensuales por zona: actividad de pesca por barco y celda, detecciones de radar, eventos de Global Fishing Watch y días con imagen Sentinel-2. No incluye la rejilla de temperatura del mar ni de clorofila, que siguen siendo solo la media mensual.</p>
+
+  <form class="filtros-datos" id="form-filtros">
+    <div class="campo">
+      <label for="f-zona">Zona</label>
+      <select id="f-zona" name="zona"><option value="">Todas</option></select>
+    </div>
+    <div class="campo">
+      <label for="f-tipo">Tipo de dato</label>
+      <select id="f-tipo" name="tipo"><option value="">Todos</option></select>
+    </div>
+    <div class="campo"><label for="f-desde">Desde</label><input type="date" id="f-desde" name="desde"></div>
+    <div class="campo"><label for="f-hasta">Hasta</label><input type="date" id="f-hasta" name="hasta"></div>
+    <div class="campo"><label for="f-barco">Barco</label><input type="text" id="f-barco" name="vessel_id" placeholder="Identificador de barco"></div>
+  </form>
+
+  <div class="acciones-datos">
+    <p class="ayuda" id="resumen-datos"></p>
+    <a class="enlace" id="enlace-exportar" href="/api/historico/puntos/exportar">Exportar CSV (filtrado)</a>
+  </div>
+
+  <div class="tabla-puntos-envoltorio">
+    <table id="tabla-puntos">
+      <thead>
+        <tr><th>Zona</th><th>Tipo</th><th>Fecha/mes</th><th>Posición</th><th>Barco</th><th>Valor</th><th>Fuente</th></tr>
+      </thead>
+      <tbody id="filas-puntos"></tbody>
+    </table>
+    <p class="ayuda" id="sin-puntos" hidden>No hay puntos guardados para estos filtros.</p>
+  </div>
+
+  <div class="paginacion-datos">
+    <button type="button" class="enlace" id="pagina-anterior">« Anterior</button>
+    <span class="ayuda" id="texto-pagina"></span>
+    <button type="button" class="enlace" id="pagina-siguiente">Siguiente »</button>
+  </div>
+</main>
+<footer class="pie">Fuentes: Global Fishing Watch (uso no comercial), Copernicus Data Space Ecosystem.</footer>
+<script src="/static/comun.js"></script>
+<script src="/static/sesion.js"></script>
+<script src="/static/datos.js"></script>
+</body>
+</html>
