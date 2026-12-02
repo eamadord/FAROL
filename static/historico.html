@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FAROL · Histórico por zona</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M13 8h6l2 20H11z' fill='%2315324A'/><path d='M14 4h4v4h-4z' fill='%23F0A830'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/estilo.css">
+<link rel="stylesheet" href="/static/historico.css">
+</head>
+<body>
+<header class="cabecera">
+  <a class="marca" href="/" aria-label="FAROL, inicio">
+    <svg class="faro" viewBox="0 0 40 48" aria-hidden="true">
+      <path class="haz" d="M20 9 L40 2 L40 16 Z"/><path class="torre" d="M15 14h10l3 32H12z"/>
+      <rect class="linterna" x="16" y="6" width="8" height="8" rx="1"/><path class="franja" d="M14.2 24h11.6l.5 5H13.7zM13.3 34h13.4l.5 5H12.8z"/>
+    </svg>
+    <span class="nombre">FAROL</span>
+  </a>
+  <nav class="navegacion" aria-label="Secciones">
+    <a href="/">Analizar imagen</a>
+    <a href="/historico" aria-current="page">Histórico por zona</a>
+    <a href="/galeria">Galería</a>
+    <a href="/usuarios" data-solo-admin hidden>Usuarios</a>
+  </nav>
+  <div class="panel-cuenta">
+    <span class="sesiones-badge" id="sesiones-activas" hidden>
+      <span class="punto"></span> <strong id="sesiones-activas-n">0</strong> colaboradores conectados
+    </span>
+    <span class="avatar" id="avatar-iniciales"></span>
+    <button type="button" class="boton-cuenta" data-abrir-contrasena>
+      <svg class="icono-cuenta" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2a6 6 0 0 0-5.65 8l-7.35 7.35a1 1 0 0 0-.29.71V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1h1a1 1 0 0 0 1-1v-1h1a1 1 0 0 0 .71-.29l1.58-1.58A6 6 0 1 0 14 2zm2 5.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg>
+      Contraseña
+    </button>
+    <button type="button" class="boton-cuenta" data-logout>
+      <svg class="icono-cuenta" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3a1 1 0 0 0 0 2h7v14h-7a1 1 0 1 0 0 2h8a1 1 0 0 0 1-1V4a1 1 0 0 0-1-1h-8zM4 11l3.3-3.3a1 1 0 1 1 1.4 1.4L7.4 10.4H15a1 1 0 1 1 0 2H7.4l1.3 1.3a1 1 0 1 1-1.4 1.4L4 11.7a1 1 0 0 1 0-1.4z"/></svg>
+      Salir
+    </button>
+  </div>
+</header>
+
+<dialog id="dialogo-contrasena">
+  <form id="form-contrasena">
+    <h2>Cambiar contraseña</h2>
+    <div class="campo">
+      <label for="actual">Contraseña actual</label>
+      <input type="password" id="actual" name="actual" autocomplete="current-password" required>
+    </div>
+    <div class="campo">
+      <label for="nueva">Contraseña nueva</label>
+      <input type="password" id="nueva" name="nueva" autocomplete="new-password" required>
+    </div>
+    <div class="campo">
+      <label for="confirmar">Confirmar contraseña nueva</label>
+      <input type="password" id="confirmar" autocomplete="new-password" required>
+    </div>
+    <p class="error" id="error-contrasena" role="alert" hidden></p>
+    <div class="acciones-dialogo">
+      <button type="button" class="enlace" data-cerrar-contrasena>Cancelar</button>
+      <button class="boton" type="submit">Guardar</button>
+    </div>
+  </form>
+</dialog>
+
+<main class="historico">
+  <div id="mapa-zonas" aria-label="Mapa de la costa de Angola con las zonas de estudio"></div>
+  <div class="barra-zonas" role="tablist" id="zonas" aria-label="Zona de estudio"></div>
+
+  <section class="vacio-historico" id="sin-datos" hidden>
+    <h1>Todavía no hay datos recopilados</h1>
+    <p>Pulsa «Recopilar datos» para descargar el histórico mensual de las siete zonas. La primera vez puede tardar bastante, porque son unos diez años de datos de varias fuentes; las siguientes solo se actualiza lo que falta.</p>
+  </section>
+
+  <div id="panel" hidden>
+    <div class="titulo-zona">
+      <h1 id="nombre-zona"></h1>
+      <p class="lead" id="periodo"></p>
+    </div>
+    <div class="cifras" id="resumen"></div>
+
+    <div class="rejilla-graficos">
+      <article class="grafico ancho">
+        <h2>Conflicto: barcos de más de <span class="umbral-m"></span> m a menos de <span class="umbral-mn"></span> millas</h2>
+        <p class="ayuda">Barcos y horas de pesca detectados por AIS dentro de la franja costera.</p>
+        <div id="g-conflicto"></div>
+      </article>
+      <article class="grafico">
+        <h2>Horas de pesca por tamaño de barco</h2>
+        <p class="ayuda">Actividad pesquera aparente registrada por AIS.</p>
+        <div id="g-pesca"></div>
+      </article>
+      <article class="grafico">
+        <h2>Barcos vistos por el radar</h2>
+        <p class="ayuda">Detecciones de Sentinel-1, con y sin AIS. Desde 2017.</p>
+        <div id="g-radar"></div>
+      </article>
+      <article class="grafico">
+        <h2>Eventos</h2>
+        <p class="ayuda">Escalas en puerto, encuentros entre barcos, merodeo y apagados de AIS.</p>
+        <div id="g-eventos"></div>
+      </article>
+      <article class="grafico">
+        <h2>Temperatura superficial del mar</h2>
+        <p class="ayuda">Media mensual en la franja de 25 km desde la costa.</p>
+        <div id="g-sst"></div>
+      </article>
+      <article class="grafico">
+        <h2>Clorofila: color del agua</h2>
+        <p class="ayuda">Media mensual. Valores altos indican aguas más productivas.</p>
+        <div id="g-chl"></div>
+      </article>
+      <article class="grafico">
+        <h2>Imágenes Sentinel-2 útiles</h2>
+        <p class="ayuda">Días del mes con imagen de menos del 20 % de nubes.</p>
+        <div id="g-s2"></div>
+      </article>
+    </div>
+    <p class="ayuda nota-estacion"><span class="muestra-cacimbo"></span> Las bandas sombreadas marcan el cacimbo (estación seca, de mayo a septiembre). Pulsa sobre un mes de cualquier gráfico para ver su valor exacto y su fuente.</p>
+    <div id="detalle-mes" hidden aria-live="polite"></div>
+  </div>
+
+  <section class="gestion">
+    <div>
+      <h2>Datos</h2>
+      <div class="descargas-historico">
+        <a class="enlace" href="/api/historico/exportar?formato=csv">Tabla mensual en CSV</a>
+        <a class="enlace" href="/api/historico/exportar?formato=grafo">Grafo para ORCA</a>
+      </div>
+    </div>
+    <form id="form-recopilar" class="recopilar">
+      <div class="campo"><label for="desde">Desde el año</label><input type="number" id="desde" name="desde" value="2016" min="2012" max="2030"></div>
+      <label class="interruptor"><input type="checkbox" name="forzar" id="forzar"><span>Volver a descargar lo que ya existe</span></label>
+      <button class="boton" type="submit" id="boton-recopilar">Recopilar datos</button>
+      <p class="ayuda" id="aviso-gfw"></p>
+    </form>
+    <pre class="registro" id="registro" hidden aria-live="polite"></pre>
+  </section>
+</main>
+<footer class="pie">Fuentes: Global Fishing Watch (uso no comercial), NOAA ERDDAP (MUR SST, MODIS Aqua), Copernicus Data Space Ecosystem, línea de costa © colaboradores de OpenStreetMap.</footer>
+<script src="/static/comun.js"></script>
+<script src="/static/sesion.js"></script>
+<script src="/static/historico.js"></script>
+<script>HistoricoVista.iniciar();</script>
+</body>
+</html>

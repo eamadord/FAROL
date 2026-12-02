@@ -1,0 +1,13 @@
+services:
+  farol:
+    build: .
+    image: farol:latest
+    ports:
+      - "8025:8025"
+    env_file:
+      - .env
+    environment:
+      - FAROL_BD=/app/bd/historico.sqlite
+    volumes:
+      - ./bd:/app/bd          # el histórico y los análisis guardados se guardan en tu carpeta bd/
+    restart: unless-stopped

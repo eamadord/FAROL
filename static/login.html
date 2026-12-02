@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FAROL · Iniciar sesión</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M13 8h6l2 20H11z' fill='%2315324A'/><path d='M14 4h4v4h-4z' fill='%23F0A830'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/estilo.css">
+</head>
+<body>
+<header class="cabecera">
+  <a class="marca" href="/" aria-label="FAROL, inicio">
+    <svg class="faro" viewBox="0 0 40 48" aria-hidden="true">
+      <path class="haz" d="M20 9 L40 2 L40 16 Z"/><path class="torre" d="M15 14h10l3 32H12z"/>
+      <rect class="linterna" x="16" y="6" width="8" height="8" rx="1"/><path class="franja" d="M14.2 24h11.6l.5 5H13.7zM13.3 34h13.4l.5 5H12.8z"/>
+    </svg>
+    <span class="nombre">FAROL</span>
+  </a>
+</header>
+
+<main class="pantalla-centrada">
+  <section class="panel panel-estrecho panel-tarjeta" aria-label="Iniciar sesión">
+    <h1>FAROL</h1>
+    <p class="ayuda">Acceso restringido a los usuarios del proyecto.</p>
+    <form id="form-login">
+      <div class="campo">
+        <label for="username">Usuario</label>
+        <input type="text" id="username" name="username" autocomplete="username" required>
+      </div>
+      <div class="campo">
+        <label for="password">Contraseña</label>
+        <input type="password" id="password" name="password" autocomplete="current-password" required>
+      </div>
+      <p class="error" id="error-login" role="alert" hidden></p>
+      <button class="boton" type="submit">Entrar</button>
+    </form>
+  </section>
+</main>
+<footer class="pie">FAROL forma parte del conjunto de herramientas desarrolladas para el proyecto BEA</footer>
+<script src="/static/login.js"></script>
+</body>
+</html>

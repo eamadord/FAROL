@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FAROL · Detección de embarcaciones</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M13 8h6l2 20H11z' fill='%2315324A'/><path d='M14 4h4v4h-4z' fill='%23F0A830'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/estilo.css">
+<link rel="stylesheet" href="/static/historico.css">
+</head>
+<body>
+<header class="cabecera">
+  <a class="marca" href="/" aria-label="FAROL, inicio">
+    <svg class="faro" viewBox="0 0 40 48" aria-hidden="true">
+      <path class="haz" d="M20 9 L40 2 L40 16 Z"/>
+      <path class="torre" d="M15 14h10l3 32H12z"/>
+      <rect class="linterna" x="16" y="6" width="8" height="8" rx="1"/>
+      <path class="franja" d="M14.2 24h11.6l.5 5H13.7zM13.3 34h13.4l.5 5H12.8z"/>
+    </svg>
+    <span class="nombre">FAROL</span>
+  </a>
+  <nav class="navegacion" aria-label="Secciones">
+    <a href="/" aria-current="page">Analizar imagen</a>
+    <a href="/historico">Histórico por zona</a>
+    <a href="/galeria">Galería</a>
+    <a href="/usuarios" data-solo-admin hidden>Usuarios</a>
+  </nav>
+  <span class="version" id="version"></span>
+  <div class="panel-cuenta">
+    <span class="sesiones-badge" id="sesiones-activas" hidden>
+      <span class="punto"></span> <strong id="sesiones-activas-n">0</strong> colaboradores conectados
+    </span>
+    <span class="avatar" id="avatar-iniciales"></span>
+    <button type="button" class="boton-cuenta" data-abrir-contrasena>
+      <svg class="icono-cuenta" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2a6 6 0 0 0-5.65 8l-7.35 7.35a1 1 0 0 0-.29.71V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1h1a1 1 0 0 0 1-1v-1h1a1 1 0 0 0 .71-.29l1.58-1.58A6 6 0 1 0 14 2zm2 5.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg>
+      Contraseña
+    </button>
+    <button type="button" class="boton-cuenta" data-logout>
+      <svg class="icono-cuenta" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3a1 1 0 0 0 0 2h7v14h-7a1 1 0 1 0 0 2h8a1 1 0 0 0 1-1V4a1 1 0 0 0-1-1h-8zM4 11l3.3-3.3a1 1 0 1 1 1.4 1.4L7.4 10.4H15a1 1 0 1 1 0 2H7.4l1.3 1.3a1 1 0 1 1-1.4 1.4L4 11.7a1 1 0 0 1 0-1.4z"/></svg>
+      Salir
+    </button>
+  </div>
+</header>
+
+<dialog id="dialogo-contrasena">
+  <form id="form-contrasena">
+    <h2>Cambiar contraseña</h2>
+    <div class="campo">
+      <label for="actual">Contraseña actual</label>
+      <input type="password" id="actual" name="actual" autocomplete="current-password" required>
+    </div>
+    <div class="campo">
+      <label for="nueva">Contraseña nueva</label>
+      <input type="password" id="nueva" name="nueva" autocomplete="new-password" required>
+    </div>
+    <div class="campo">
+      <label for="confirmar">Confirmar contraseña nueva</label>
+      <input type="password" id="confirmar" autocomplete="new-password" required>
+    </div>
+    <p class="error" id="error-contrasena" role="alert" hidden></p>
+    <div class="acciones-dialogo">
+      <button type="button" class="enlace" data-cerrar-contrasena>Cancelar</button>
+      <button class="boton" type="submit">Guardar</button>
+    </div>
+  </form>
+</dialog>
+
+<main class="trabajo">
+  <aside class="panel" aria-label="Analizar una imagen">
+    <form id="formulario" novalidate>
+      <label class="zona-subida" id="zona-subida" for="archivo">
+        <input type="file" id="archivo" name="archivo" accept=".tif,.tiff,.jpg,.jpeg,.png" required>
+        <span class="zona-titulo" id="zona-titulo">Arrastra una imagen o pulsa para elegirla</span>
+        <span class="zona-ayuda" id="zona-ayuda">GeoTIFF, JPG o PNG. Con un GeoTIFF se leen las coordenadas y la resolución automáticamente.</span>
+      </label>
+      <p class="error" id="error-archivo" role="alert" hidden></p>
+
+      <fieldset>
+        <legend>Sobre la imagen</legend>
+        <div class="campo">
+          <label for="fuente">Fuente</label>
+          <select id="fuente" name="fuente">
+            <option>Google Earth</option><option>Dron</option><option>Satélite</option><option value="">Otra</option>
+          </select>
+        </div>
+        <div class="campo">
+          <label for="gsd_m">Resolución (metros por píxel)</label>
+          <input type="number" id="gsd_m" name="gsd_m" step="0.01" min="0.01" placeholder="Automática si es GeoTIFF">
+          <p class="ayuda">Si la dejas en blanco en una foto normal, se asume alta resolución.</p>
+        </div>
+        <div class="campo">
+          <label for="lugar">Lugar</label>
+          <input type="text" id="lugar" name="lugar" placeholder="Por ejemplo, Tombwa" list="lugares">
+          <datalist id="lugares">
+            <option>Luanda</option><option>Quicombo</option><option>N'zeto</option><option>Soyo</option>
+            <option>Bentiaba</option><option>Tombwa</option><option>Moçâmedes</option>
+          </datalist>
+        </div>
+        <div class="campo">
+          <label for="fecha">Fecha de la imagen</label>
+          <input type="date" id="fecha" name="fecha">
+          <p class="ayuda">En Google Earth aparece abajo como «Fecha de las imágenes».</p>
+        </div>
+        <div class="campo">
+          <label for="fuente_url">Referencia del origen</label>
+          <input type="text" id="fuente_url" name="fuente_url" placeholder="Enlace o identificador de la imagen original">
+          <p class="ayuda">Opcional. No se sube la imagen original, solo esta referencia a dónde encontrarla.</p>
+        </div>
+        <div class="campo">
+          <label for="fuente_atribucion">Licencia / atribución</label>
+          <input type="text" id="fuente_atribucion" name="fuente_atribucion" placeholder="Por ejemplo, © Google Earth">
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Coordenadas de la imagen</legend>
+        <p class="ayuda">Solo para imágenes sin coordenadas, como una captura de Google Earth orientada al norte y sin inclinación. Escribe las coordenadas de los bordes en grados decimales.</p>
+        <div class="limites">
+          <div class="campo"><label for="norte">Norte</label><input type="number" id="norte" name="norte" step="any" placeholder="-15.790"></div>
+          <div class="campo"><label for="sur">Sur</label><input type="number" id="sur" name="sur" step="any" placeholder="-15.810"></div>
+          <div class="campo"><label for="oeste">Oeste</label><input type="number" id="oeste" name="oeste" step="any" placeholder="11.830"></div>
+          <div class="campo"><label for="este">Este</label><input type="number" id="este" name="este" step="any" placeholder="11.860"></div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Análisis</legend>
+        <div class="campo">
+          <label for="confianza">Confianza mínima <output id="confianza-valor">0,30</output></label>
+          <input type="range" id="confianza" name="confianza" min="0.1" max="0.9" step="0.05" value="0.3">
+          <p class="ayuda">Más baja encuentra más barcos, pero también más errores.</p>
+        </div>
+        <label class="interruptor">
+          <input type="checkbox" id="usar_ambiente" name="usar_ambiente" checked>
+          <span>Consultar temperatura del mar y clorofila</span>
+        </label>
+        <p class="ayuda">Necesita coordenadas y fecha.</p>
+        <label class="interruptor">
+          <input type="checkbox" id="usar_gfw" name="usar_gfw">
+          <span>Añadir barcos del radar de Global Fishing Watch</span>
+        </label>
+        <p class="ayuda" id="ayuda-gfw">Necesita una imagen con coordenadas y fecha.</p>
+        <label class="interruptor">
+          <input type="checkbox" id="usar_llm" name="usar_llm">
+          <span>Pedir una interpretación a la IA</span>
+        </label>
+        <p class="ayuda" id="ayuda-llm">Revisa el resultado y propone preguntas para SONAR.</p>
+      </fieldset>
+
+      <button type="submit" class="boton" id="boton">Detectar barcos</button>
+    </form>
+  </aside>
+
+  <section class="visor" aria-live="polite">
+    <div class="lienzo" id="lienzo">
+      <div class="vacio" id="vacio">
+        <p class="vacio-titulo">Sube una imagen para empezar</p>
+        <p>FAROL elige el detector según la resolución: en fotos aéreas o de satélite de alta resolución busca barcos y puertos; en imágenes como Sentinel-2 recurre al radar de Global Fishing Watch.</p>
+      </div>
+      <img id="imagen" alt="" hidden>
+      <div class="barrido" id="barrido" hidden aria-hidden="true"></div>
+    </div>
+    <div class="controles-visor" id="controles-visor" hidden>
+      <div class="conmutador" role="group" aria-label="Qué imagen ver">
+        <button type="button" data-vista="anotada" aria-pressed="true">Con detecciones</button>
+        <button type="button" data-vista="original" aria-pressed="false">Original</button>
+      </div>
+      <button type="button" class="enlace" id="zoom" aria-pressed="false">Ver a tamaño real</button>
+      <div class="leyenda" id="leyenda"></div>
+    </div>
+
+    <div id="resultado" hidden>
+      <div class="cifras" id="cifras"></div>
+      <p class="detalle" id="detalle"></p>
+
+      <ol class="pasos" id="pasos" aria-label="Cómo se ha analizado"></ol>
+
+      <div class="ambiente" id="ambiente" hidden>
+        <h2>El mar ese día</h2>
+        <dl id="lista-ambiente"></dl>
+      </div>
+
+      <div class="avisos" id="avisos" hidden></div>
+
+      <div class="interpretacion" id="interpretacion" hidden>
+        <h2>Interpretación de la IA</h2>
+        <p id="texto-ia"></p>
+      </div>
+
+      <div class="descargas">
+        <h2>Descargar</h2>
+        <button type="button" class="enlace" data-descarga="geojson">Detecciones en GeoJSON</button>
+        <button type="button" class="enlace" data-descarga="csv">Tabla en CSV</button>
+        <button type="button" class="enlace" data-descarga="grafo">Grafo para ORCA</button>
+        <button type="button" class="enlace" data-descarga="imagen">Imagen anotada</button>
+      </div>
+
+      <details class="tabla-detecciones">
+        <summary id="resumen-tabla">Ver todas las detecciones</summary>
+        <div class="tabla-envoltorio"><table id="tabla"></table></div>
+      </details>
+    </div>
+  </section>
+</main>
+
+<footer class="pie">
+  FAROL forma parte del conjunto ORCA y SONAR. El detector aéreo usa un modelo YOLO de Ultralytics (licencia AGPL-3.0) entrenado con el dataset DOTA.
+</footer>
+<script src="/static/sesion.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>

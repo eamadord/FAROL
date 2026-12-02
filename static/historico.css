@@ -1,0 +1,47 @@
+.navegacion { display: flex; gap: 1.2rem; margin-left: 1rem; }
+.navegacion a { color: var(--tinta-suave); text-decoration: none; padding: .3rem 0; border-bottom: 3px solid transparent; }
+.navegacion a[aria-current="page"] { color: var(--tinta); border-bottom-color: var(--haz); font-weight: 600; }
+.historico { flex: 1; max-width: 1500px; width: 100%; margin: 0 auto; padding: 1.5rem; display: flex; flex-direction: column; gap: 1.5rem; }
+#mapa-zonas { display: flex; justify-content: center; }
+#mapa-zonas svg { max-height: 480px; }
+#mapa-zonas .marca-zona circle { fill: var(--mar); cursor: pointer; }
+#mapa-zonas .marca-zona text { font-size: 7px; fill: var(--tinta); font-family: var(--texto); pointer-events: none; }
+#mapa-zonas .marca-zona:hover circle, #mapa-zonas .marca-zona:focus circle { fill: var(--haz); outline: none; }
+#mapa-zonas .marca-zona.seleccionada circle { fill: var(--haz); r: 7; }
+.barra-zonas { display: flex; gap: .4rem; flex-wrap: wrap; }
+.barra-zonas button { font: 600 1.05rem var(--titulos); letter-spacing: .02em; background: var(--superficie); color: var(--tinta); border: 1px solid var(--linea); border-radius: 999px; padding: .35rem 1rem; cursor: pointer; }
+.barra-zonas button[aria-selected="true"] { background: var(--tinta); color: var(--papel); border-color: var(--tinta); }
+.titulo-zona h1 { font-size: 2.6rem; margin: 0; line-height: 1.1; }
+.titulo-zona .lead { margin: .2rem 0 0; color: var(--tinta-suave); }
+#panel { display: flex; flex-direction: column; gap: 1.2rem; }
+#panel[hidden] { display: none; }
+.rejilla-graficos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+@media (max-width: 900px) { .rejilla-graficos { grid-template-columns: 1fr; } }
+.grafico { background: var(--superficie); border: 1px solid var(--linea); border-radius: 12px; padding: 1rem 1.1rem .6rem; min-width: 0; }
+.grafico.ancho { grid-column: 1 / -1; }
+.grafico h2 { font-size: 1.2rem; margin: 0; }
+.grafico .ayuda { margin: .1rem 0 .4rem; }
+.grafico svg { width: 100%; height: auto; display: block; overflow: visible; }
+.grafico .eje { font-size: 11px; fill: var(--tinta-suave); font-family: var(--texto); }
+.grafico .rejilla { stroke: var(--linea); stroke-width: 1; }
+.grafico .cacimbo { fill: var(--arena); opacity: .28; }
+.grafico .franja-mes { fill: transparent; cursor: pointer; }
+.grafico .franja-mes:hover, .grafico .franja-mes:focus { fill: var(--tinta); opacity: .06; outline: none; }
+#detalle-mes { background: var(--superficie); border: 1px solid var(--linea); border-radius: 10px; padding: .8rem 1.1rem; }
+#detalle-mes[hidden] { display: none; }
+#detalle-mes .titulo-mes { margin: 0 0 .3rem; font-weight: 600; }
+#detalle-mes ul { margin: 0; padding-left: 1.2rem; }
+.leyenda-g { display: flex; flex-wrap: wrap; gap: .3rem 1rem; font-size: .85rem; color: var(--tinta-suave); margin-top: .3rem; }
+.leyenda-g span::before { content: ""; display: inline-block; width: .75rem; height: .75rem; background: var(--c); border-radius: 2px; margin-right: .35rem; vertical-align: -1px; }
+.sin-serie { color: var(--tinta-suave); font-size: .92rem; padding: 2rem 0; text-align: center; }
+.nota-estacion { margin: 0; }
+.muestra-cacimbo { display: inline-block; width: 1rem; height: .8rem; background: var(--arena); opacity: .6; vertical-align: -1px; margin-right: .3rem; }
+.gestion { display: grid; grid-template-columns: 1fr minmax(260px, 420px); gap: 1rem 2rem; align-items: start; border-top: 1px solid var(--linea); padding-top: 1.2rem; }
+@media (max-width: 860px) { .gestion { grid-template-columns: 1fr; } }
+.gestion h2 { margin: 0 0 .4rem; }
+.descargas-historico { display: flex; gap: 1.4rem; flex-wrap: wrap; }
+.recopilar { display: flex; flex-direction: column; gap: .7rem; }
+.registro { grid-column: 1 / -1; background: var(--superficie); border: 1px solid var(--linea); border-radius: 10px; padding: .8rem 1rem; font-size: .82rem; max-height: 260px; overflow: auto; white-space: pre-wrap; margin: 0; }
+.vacio-historico { background: var(--superficie); border: 1px solid var(--linea); border-radius: 14px; padding: 2rem; }
+.vacio-historico h1 { margin: 0 0 .5rem; font-size: 2rem; }
+.vacio-historico p { max-width: 70ch; margin: 0; }

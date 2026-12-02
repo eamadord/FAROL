@@ -1,0 +1,12 @@
+{
+  "nota": "Zonas de estudio. Centro aproximado de la zona pesquera y rectángulo de análisis (oeste, sur, este, norte) que cubre unos 20 km de costa y unos 25 km mar adentro. Revisad y ajustad las coordenadas.",
+  "zonas": [
+    {"id": "luanda",    "nombre": "Luanda",    "provincia": "Luanda",     "lat": -8.785,  "lon": 13.215, "bbox": [12.98, -8.885, 13.26, -8.685]},
+    {"id": "quicombo",  "nombre": "Quicombo",  "provincia": "Cuanza Sul", "lat": -10.960, "lon": 13.790, "bbox": [13.55, -11.060, 13.83, -10.860]},
+    {"id": "nzeto",     "nombre": "N'zeto",    "provincia": "Zaire",      "lat": -7.230,  "lon": 12.860, "bbox": [12.62, -7.330, 12.90, -7.130]},
+    {"id": "soyo",      "nombre": "Soyo",      "provincia": "Zaire",      "lat": -6.130,  "lon": 12.360, "bbox": [12.12, -6.230, 12.40, -6.030]},
+    {"id": "bentiaba",  "nombre": "Bentiaba",  "provincia": "Namibe",     "lat": -14.260, "lon": 12.370, "bbox": [12.13, -14.360, 12.41, -14.160]},
+    {"id": "tombwa",    "nombre": "Tombwa",    "provincia": "Namibe",     "lat": -15.800, "lon": 11.845, "bbox": [11.60, -15.900, 11.88, -15.700]},
+    {"id": "mocamedes", "nombre": "Moçâmedes", "provincia": "Namibe",     "lat": -15.190, "lon": 12.145, "bbox": [11.90, -15.290, 12.18, -15.090]}
+  ]
+}
